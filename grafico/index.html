@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.581 · 21 nov 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.583 · 30 nov 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2580,6 +2580,105 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
   if(enPag&&window.__ejClose)window.__ejClose(true);
   C.hidden=true;try{setFocus(-1);}catch(_){}
   sel=-1;fotEl.hidden=true;U.uSel.value=-1;hideLine();if(focus<0)setHi(null);tip.hidden=true;},true);
+}
+
+// ---------- Vistas: otras maneras de mirar los mismos datos ----------
+// F2 inicio (el toro de siempre) · F3 Estratos · F4 Constelación. Las vistas se suman: no cambian el toro.
+// Los mismos puntos viajan de una forma a otra; al volver con F2 (o Esc) todo queda como estaba.
+{
+ const RMv=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const BASE=new Float32Array(A.pos);                       // posiciones del toro al cargar
+ const hsh=(i,s)=>{const x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x);};
+ // grupos: las esferas del toro, la Red de Miami y las demás fuentes
+ const gname=n=>n.net?'Red de Miami':(n.fi>=0&&FEEDS[n.fi]?FEEDS[n.fi].n:'Núcleo');
+ const gcolor=n=>n.net?'#f0b429':(n.fi>=0&&FEEDS[n.fi]?FEEDS[n.fi].c:'#ffffff');
+ const ORD=SPH.map(s=>s.n).concat(['Red de Miami']);
+ const G={};nodes.forEach((n,i)=>{if(A.size[i]<=0)return;const k=gname(n);(G[k]=G[k]||{n:k,c:gcolor(n),ix:[]}).ix.push(i);});
+ const KEYS=Object.keys(G).sort((a,b)=>{const ia=ORD.indexOf(a),ib=ORD.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||G[b].ix.length-G[a].ix.length;});
+ const yr=n=>{const y=+n.y;return y>=1960&&y<=2026?y:null;};
+ const YA=1966,YB=2026,W=84,X0=-W/2;
+ const xOf=y=>X0+(y-YA)/(YB-YA)*W;
+ // ---- etiquetas (sprites de texto) ----
+ const label=(txt,col,h=1.1,sub)=>{const c=document.createElement('canvas'),x=c.getContext('2d');const f=44;x.font=`600 ${f}px "Chakra Petch",sans-serif`;
+  const w1=x.measureText(txt).width;let w=w1;if(sub){x.font=`400 ${f*.62}px "IBM Plex Mono",monospace`;w=Math.max(w1,x.measureText(sub).width);}
+  c.width=Math.ceil(w+24);c.height=sub?Math.ceil(f*1.9):Math.ceil(f*1.3);x.font=`600 ${f}px "Chakra Petch",sans-serif`;x.fillStyle=col;x.textBaseline='top';x.fillText(txt,12,6);
+  if(sub){x.font=`400 ${f*.62}px "IBM Plex Mono",monospace`;x.fillStyle='rgba(207,219,231,.8)';x.fillText(sub,12,f*1.15);}
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));
+  s.scale.set(h*c.width/c.height*(sub?1.9/1.3:1),h*(sub?1.9/1.3:1),1);s.renderOrder=10;return s;};
+ // ---- Estratos: una banda por grupo, el año de izquierda a derecha ----
+ const BAND=3.1;const yTop=(KEYS.length-1)*BAND/2;
+ const estratos=()=>{const T=new Float32Array(BASE);KEYS.forEach((k,b)=>{const yc=yTop-b*BAND;G[k].ix.forEach(i=>{const n=nodes[i],y=yr(n);
+   const x=y!=null?xOf(y+hsh(i,1)*.9):X0+W+3+hsh(i,2)*4;T[i*3]=x;T[i*3+1]=yc+(hsh(i,3)-.5)*2.2;T[i*3+2]=(hsh(i,4)-.5)*3;});});return T;};
+ const estG=new THREE.Group();estG.visible=false;
+ KEYS.forEach((k,b)=>{const s=label(k,G[k].c,1.7,G[k].ix.length+' nodos');s.center.set(1,.5);s.position.set(X0-2,yTop-b*BAND,0);estG.add(s);});
+ for(let y=1970;y<=2020;y+=10){const s=label(String(y),'rgba(160,180,205,.95)',1.5);s.position.set(xOf(y),-yTop-BAND*.9,0);estG.add(s);}
+ {const s=label('sin fecha','rgba(160,180,205,.95)',1.2);s.position.set(X0+W+5,-yTop-BAND*.9,0);estG.add(s);}
+ {const P=[];for(let y=1970;y<=2020;y+=10)P.push(xOf(y),yTop+BAND*.6,-2,xOf(y),-yTop-BAND*.6,-2);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  estG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x2a3a52,transparent:true,opacity:.6,depthWrite:false})));}
+ // ---- Constelación: cada grupo es un globo de su tamaño; las líneas son los enlaces entre grupos ----
+ const CEN={};{const ks=KEYS.slice().sort((a,b)=>G[b].ix.length-G[a].ix.length);const ga=Math.PI*(3-Math.sqrt(5));
+  ks.forEach((k,j)=>{if(j===0){CEN[k]=new THREE.Vector3(0,0,0);return;}const rr=24+j*2.6,a=j*ga*2.2;CEN[k]=new THREE.Vector3(Math.cos(a)*rr,Math.sin(j*1.7)*9,Math.sin(a)*rr);});}
+ const RAD=k=>1.8+Math.cbrt(G[k].ix.length)*1.5;
+ const conste=()=>{const T=new Float32Array(BASE);KEYS.forEach(k=>{const c=CEN[k],R=RAD(k),L=G[k].ix.length;
+   G[k].ix.forEach((i,j)=>{const yy=1-2*(j+.5)/L,rr=Math.sqrt(1-yy*yy),th=j*2.39996,rf=R*(.82+hsh(i,5)*.18);
+    T[i*3]=c.x+Math.cos(th)*rr*rf;T[i*3+1]=c.y+yy*rf;T[i*3+2]=c.z+Math.sin(th)*rr*rf;});});return T;};
+ const conG=new THREE.Group();conG.visible=false;
+ KEYS.forEach(k=>{const s=label(k,G[k].c,2.1+Math.cbrt(G[k].ix.length)*.22,G[k].ix.length+' nodos');s.position.copy(CEN[k]).add(new THREE.Vector3(0,RAD(k)+1.8,0));conG.add(s);});
+ {const gi=new Int16Array(nodes.length).fill(-1);KEYS.forEach((k,j)=>G[k].ix.forEach(i=>gi[i]=j));const W2={};
+  edges.forEach(([a,b])=>{const x=gi[a],y=gi[b];if(x<0||y<0||x===y)return;const key=x<y?x+'|'+y:y+'|'+x;W2[key]=(W2[key]||0)+1;});
+  const mx=Math.max(1,...Object.values(W2)),P=[],C=[];
+  Object.entries(W2).forEach(([key,w])=>{if(w<2)return;const [x,y]=key.split('|').map(Number),a=CEN[KEYS[x]],b=CEN[KEYS[y]];const ca=new THREE.Color(G[KEYS[x]].c),cb=new THREE.Color(G[KEYS[y]].c),f=.15+.85*Math.log(1+w)/Math.log(1+mx);
+   P.push(a.x,a.y,a.z,b.x,b.y,b.z);C.push(ca.r*f,ca.g*f,ca.b*f,cb.r*f,cb.g*f,cb.b*f);});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  conG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false})));}
+ scene.add(estG,conG);
+ // ---- cámara para cada vista ----
+ const fit=(w,h)=>{const f=Math.tan(cam.fov*Math.PI/360);return Math.max(h/2/f,w/2/(f*cam.aspect))*1.08;};
+ const VIEWS={estratos:{pos:estratos,grp:estG,cam:()=>({t:new THREE.Vector3(-4,0,0),p:new THREE.Vector3(-4,6,fit(W+40,KEYS.length*BAND+6)*.92)})},
+  constelacion:{pos:conste,grp:conG,cam:()=>{const bb=new THREE.Box3();KEYS.forEach(k=>bb.expandByPoint(CEN[k].clone().addScalar(RAD(k))).expandByPoint(CEN[k].clone().addScalar(-RAD(k))));const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());return {t:c,p:c.clone().add(new THREE.Vector3(0,fit(sz.x+8,sz.z+8)*.82,sz.z*.42))};}}};
+ // ---- transición ----
+ let cur='toro',anim=null,saved=null,miOrig=null,PX0=0;const keep=new Set([notePts,estG,conG]);
+ const ovEl=document.getElementById('ov');
+ const setPos=(arr)=>{A.pos.set(arr);for(let i=0;i<nodes.length;i++)nodes[i].p.set(arr[i*3],arr[i*3+1],arr[i*3+2]);ng.attributes.position.needsUpdate=true;};
+ const leaveToro=()=>{saved={cam:cam.position.clone(),tgt:controls.target.clone(),rot:controls.autoRotate,vis:scene.children.map(o=>[o,o.visible])};
+  scene.children.forEach(o=>{if(!keep.has(o))o.visible=false;});miOrig=miStep;miStep=()=>{};controls.autoRotate=false;if(ovEl)ovEl.style.visibility='hidden';PX0=U.uPx.value;U.uPx.value=PX0*1.7;
+  try{setHi(null);}catch(_){} tip.hidden=true;};
+ const backToro=()=>{if(saved){saved.vis.forEach(([o,v])=>{if(!keep.has(o))o.visible=v;});controls.autoRotate=saved.rot&&!RMv;}
+  if(PX0)U.uPx.value=PX0;if(miOrig){miStep=miOrig;miOrig=null;}try{setHi(null);}catch(_){}if(ovEl)ovEl.style.visibility='';estG.visible=conG.visible=false;};
+ const go=v=>{if(v===cur)return;if(window.__soloMapa||window.__cosmo||window.__asim||window.__pqb||window.__dao||window.__osc||window.__conc||window.__walm)return;
+  const ep=document.getElementById('ejP');if(ep&&!ep.hidden)return;
+  if(cur==='toro')leaveToro();
+  const from=new Float32Array(A.pos),to=v==='toro'?BASE:VIEWS[v].pos();
+  const c0={p:cam.position.clone(),t:controls.target.clone()},c1=v==='toro'?{p:saved.cam,t:saved.tgt}:VIEWS[v].cam();
+  estG.visible=v==='estratos';conG.visible=v==='constelacion';
+  cur=v;window.__vista=v==='toro'?null:v;paintBar();
+  const D=RMv?0:1700,t0=performance.now();if(anim)cancelAnimationFrame(anim);
+  const step=now=>{const u=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-u,3);const tmp=new Float32Array(from.length);
+   for(let k=0;k<from.length;k++)tmp[k]=from[k]+(to[k]-from[k])*e;setPos(tmp);
+   cam.position.lerpVectors(c0.p,c1.p,e);controls.target.lerpVectors(c0.t,c1.t,e);
+   if(u<1){anim=requestAnimationFrame(step);}else{anim=null;ng.computeBoundingSphere();if(v==='toro')backToro();}};
+  anim=requestAnimationFrame(step);};
+ window.__vistaGo=go;
+ // si otro modo se abre en medio de una vista, se vuelve al toro sin animación
+ setInterval(()=>{if(cur!=='toro'&&!anim&&(window.__soloMapa||window.__cosmo||window.__asim||window.__pqb||window.__dao||window.__osc)){setPos(BASE);cam.position.copy(saved.cam);controls.target.copy(saved.tgt);cur='toro';window.__vista=null;backToro();ng.computeBoundingSphere();paintBar();}},400);
+ // ---- barra de vistas (también para móvil, sin teclas de función) ----
+ const st=document.createElement('style');st.textContent=`
+#vistas{position:absolute;left:14px;bottom:100px;z-index:5;display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--dim)}
+#vistas b{font-family:var(--display);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:10px;color:#cfdbe7;margin-right:4px}
+#vistas button{background:rgba(6,10,18,.85);border:1px solid var(--line);color:#cfdbe7;font-family:var(--mono);font-size:10.5px;padding:4px 8px;border-radius:10px;cursor:pointer;min-height:24px}
+#vistas button small{color:var(--dim);margin-left:4px}
+#vistas button.on{border-color:#7fd8ff;color:#fff;background:rgba(127,216,255,.12)}
+body.solo #vistas{display:none}`;document.head.appendChild(st);
+ const bar=document.createElement('div');bar.id='vistas';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Vistas del archivo');
+ const VB=[['toro','Toro','F2'],['estratos','Estratos','F3'],['constelacion','Constelación','F4']];
+ bar.innerHTML='<b>Vistas</b>'+VB.map(([k,n,f])=>`<button type="button" data-v="${k}" title="${n} (${f})">${n}<small>${f}</small></button>`).join('');
+ const stg=document.getElementById('stage');if(stg)stg.appendChild(bar);
+ const paintBar=()=>bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));paintBar();
+ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
+ addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  const m={F2:'toro',F3:'estratos',F4:'constelacion'}[e.key];
+  if(m){e.preventDefault();go(m);return;}
+  if(e.key==='Escape'&&cur!=='toro'&&!window.__soloMapa){go('toro');}});
 }
 
 })();
