@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.583 · 30 nov 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.585 · 30 nov 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2583,16 +2583,18 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
 }
 
 // ---------- Vistas: otras maneras de mirar los mismos datos ----------
-// F2 inicio (el toro de siempre) · F3 Estratos · F4 Constelación. Las vistas se suman: no cambian el toro.
+// F2 inicio (el toro de siempre) · F3 Estratos · F4 Constelación · F6 Mosaico (F5 refresca la página y F11 es pantalla completa: no se usan). Las vistas se suman: no cambian el toro.
 // Los mismos puntos viajan de una forma a otra; al volver con F2 (o Esc) todo queda como estaba.
 {
  const RMv=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const BASE=new Float32Array(A.pos);                       // posiciones del toro al cargar
  const hsh=(i,s)=>{const x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x);};
  // grupos: las esferas del toro, la Red de Miami y las demás fuentes
- const gname=n=>n.net?'Red de Miami':(n.fi>=0&&FEEDS[n.fi]?FEEDS[n.fi].n:'Núcleo');
- const gcolor=n=>n.net?'#f0b429':(n.fi>=0&&FEEDS[n.fi]?FEEDS[n.fi].c:'#ffffff');
- const ORD=SPH.map(s=>s.n).concat(['Red de Miami']);
+ const W3SUB={own:'Web3 · obra propia',held:'Web3 · colección',art:'Web3 · artistas',col:'Web3 · series'};
+ const gname=n=>{if(n.net)return 'Red de Miami';const f=n.fi>=0&&FEEDS[n.fi]?FEEDS[n.fi].n:'Núcleo';if(f==='Web3')return W3SUB[n.ok]||'Web3 · wallets';return f;};
+ const W3C={own:'#ff5fd2',held:'#9c86c4',art:'#b79ad8',col:'#ff9be6'};
+ const gcolor=n=>{if(n.net)return '#f0b429';const f=n.fi>=0&&FEEDS[n.fi]?FEEDS[n.fi]:null;if(f&&f.n==='Web3')return W3C[n.ok]||'#e070ff';return f?f.c:'#ffffff';};
+ const ORD=SPH.map(s=>s.n).concat(['Red de Miami','Web3 · obra propia','Web3 · series','Web3 · colección','Web3 · artistas','Web3 · wallets']);
  const G={};nodes.forEach((n,i)=>{if(A.size[i]<=0)return;const k=gname(n);(G[k]=G[k]||{n:k,c:gcolor(n),ix:[]}).ix.push(i);});
  const KEYS=Object.keys(G).sort((a,b)=>{const ia=ORD.indexOf(a),ib=ORD.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||G[b].ix.length-G[a].ix.length;});
  const yr=n=>{const y=+n.y;return y>=1960&&y<=2026?y:null;};
@@ -2631,27 +2633,50 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
    P.push(a.x,a.y,a.z,b.x,b.y,b.z);C.push(ca.r*f,ca.g*f,ca.b*f,cb.r*f,cb.g*f,cb.b*f);});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
   conG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false})));}
- scene.add(estG,conG);
+ // ---- Mosaico: los nodos que tienen fotos, como un muro ordenado por año ----
+ const MI=nodes.map((n,i)=>i).filter(i=>A.size[i]>0&&nodes[i].t&&FOTOS[nodes[i].t]).sort((a,b)=>{const ya=yr(nodes[a]),yb=yr(nodes[b]);return (ya==null?9999:ya)-(yb==null?9999:yb)||String(nodes[a].t).localeCompare(nodes[b].t);});
+ const MCOLS=Math.max(1,Math.ceil(Math.sqrt(MI.length*1.9))),MROWS=Math.ceil(MI.length/MCOLS),TILE=2.3,STEP=2.6;
+ const tileXY=j=>{const c=j%MCOLS,r=Math.floor(j/MCOLS);return [(c-(MCOLS-1)/2)*STEP,((MROWS-1)/2-r)*STEP];};
+ const mosaico=()=>{const T=new Float32Array(BASE);const inM=new Set(MI);const WW=MCOLS*STEP*1.7,HH=MROWS*STEP*1.7;
+  MI.forEach((i,j)=>{const [x,y]=tileXY(j);T[i*3]=x-TILE/2+.3;T[i*3+1]=y+TILE/2-.3;T[i*3+2]=.4;});
+  for(let i=0;i<nodes.length;i++){if(inM.has(i))continue;T[i*3]=(hsh(i,6)-.5)*WW;T[i*3+1]=(hsh(i,7)-.5)*HH;T[i*3+2]=-38-hsh(i,8)*10;}return T;};
+ const mosG=new THREE.Group();mosG.visible=false;let mosLoaded=false;const tiles=[];
+ MI.forEach((i,j)=>{const [x,y]=tileXY(j);const m=new THREE.Mesh(new THREE.PlaneGeometry(TILE,TILE),new THREE.MeshBasicMaterial({color:0x1b2636,transparent:true,opacity:.95,depthWrite:false}));
+  m.position.set(x,y,0);m.userData.i=i;mosG.add(m);tiles.push(m);});
+ {let last=null;MI.forEach((i,j)=>{if(j%MCOLS)return;const y=yr(nodes[i]);const t=y==null?'sin fecha':String(y);if(t===last)return;last=t;const [x,yy]=tileXY(j);
+  const s=label(t,'rgba(160,180,205,.95)',1.1);s.center.set(1,.5);s.position.set(x-TILE/2-.6,yy,0);mosG.add(s);});}
+ const loadMos=()=>{if(mosLoaded)return;mosLoaded=true;const L=new THREE.TextureLoader(),cache={};
+  tiles.forEach(m=>{const f=FOTOS[nodes[m.userData.i].t][0].f;const done=t=>{m.material.map=t;m.material.color.set(0xe6e6e6);m.material.needsUpdate=true;};
+   if(cache[f]){cache[f].then(done);return;}cache[f]=new Promise(res=>L.load(f,t=>{t.minFilter=THREE.LinearFilter;const im=t.image,w=im.width,h=im.height,k=Math.min(w,h);
+    t.repeat.set(k/w,k/h);t.offset.set((1-k/w)/2,(1-k/h)/2);res(t);},undefined,()=>res(null)));cache[f].then(t=>t&&done(t));});};
+ const rayM=new THREE.Raycaster(),mv2=new THREE.Vector2();
+ const tileAt=e=>{const rc=cv.getBoundingClientRect();mv2.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);rayM.setFromCamera(mv2,cam);const h=rayM.intersectObjects(tiles,false)[0];return h?h.object:null;};
+ cv.addEventListener('pointermove',e=>{if(cur!=='mosaico')return;const m=tileAt(e);if(!m)return;const n=nodes[m.userData.i];const k=FOTOS[n.t].length;
+  tip.innerHTML=`<b>${esc(n.t)}</b><br><span style="opacity:.7">${k} ${k>1?'imágenes':'imagen'} · clic para verlas</span>`;tip.hidden=false;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';cv.style.cursor='pointer';});
+ cv.addEventListener('click',e=>{if(cur!=='mosaico')return;const m=tileAt(e);if(m)setTimeout(()=>{try{select(m.userData.i);}catch(_){}},0);});
+ scene.add(estG,conG,mosG);
  // ---- cámara para cada vista ----
  const fit=(w,h)=>{const f=Math.tan(cam.fov*Math.PI/360);return Math.max(h/2/f,w/2/(f*cam.aspect))*1.08;};
  const VIEWS={estratos:{pos:estratos,grp:estG,cam:()=>({t:new THREE.Vector3(-4,0,0),p:new THREE.Vector3(-4,6,fit(W+40,KEYS.length*BAND+6)*.92)})},
-  constelacion:{pos:conste,grp:conG,cam:()=>{const bb=new THREE.Box3();KEYS.forEach(k=>bb.expandByPoint(CEN[k].clone().addScalar(RAD(k))).expandByPoint(CEN[k].clone().addScalar(-RAD(k))));const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());return {t:c,p:c.clone().add(new THREE.Vector3(0,fit(sz.x+8,sz.z+8)*.82,sz.z*.42))};}}};
+  mosaico:{pos:mosaico,grp:mosG,cam:()=>({t:new THREE.Vector3(0,0,0),p:new THREE.Vector3(0,0,fit(MCOLS*STEP+6,MROWS*STEP+4)*.98)})},
+ constelacion:{pos:conste,grp:conG,cam:()=>{const bb=new THREE.Box3();KEYS.forEach(k=>bb.expandByPoint(CEN[k].clone().addScalar(RAD(k))).expandByPoint(CEN[k].clone().addScalar(-RAD(k))));const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());return {t:c,p:c.clone().add(new THREE.Vector3(0,fit(sz.x+8,sz.z+8)*.82,sz.z*.42))};}}};
  // ---- transición ----
- let cur='toro',anim=null,saved=null,miOrig=null,PX0=0;const keep=new Set([notePts,estG,conG]);
+ let cur='toro',anim=null,saved=null,miOrig=null,PX0=0,B0=null;const keep=new Set([notePts,estG,conG,mosG]);
  const ovEl=document.getElementById('ov');
  const setPos=(arr)=>{A.pos.set(arr);for(let i=0;i<nodes.length;i++)nodes[i].p.set(arr[i*3],arr[i*3+1],arr[i*3+2]);ng.attributes.position.needsUpdate=true;};
- const leaveToro=()=>{saved={cam:cam.position.clone(),tgt:controls.target.clone(),rot:controls.autoRotate,vis:scene.children.map(o=>[o,o.visible])};
+ const leaveToro=()=>{saved={cam:cam.position.clone(),tgt:controls.target.clone(),rot:controls.autoRotate,rs:controls.autoRotateSpeed,vis:scene.children.map(o=>[o,o.visible])};
   scene.children.forEach(o=>{if(!keep.has(o))o.visible=false;});miOrig=miStep;miStep=()=>{};controls.autoRotate=false;if(ovEl)ovEl.style.visibility='hidden';PX0=U.uPx.value;U.uPx.value=PX0*1.7;
   try{setHi(null);}catch(_){} tip.hidden=true;};
- const backToro=()=>{if(saved){saved.vis.forEach(([o,v])=>{if(!keep.has(o))o.visible=v;});controls.autoRotate=saved.rot&&!RMv;}
-  if(PX0)U.uPx.value=PX0;if(miOrig){miStep=miOrig;miOrig=null;}try{setHi(null);}catch(_){}if(ovEl)ovEl.style.visibility='';estG.visible=conG.visible=false;};
+ const backToro=()=>{if(saved){saved.vis.forEach(([o,v])=>{if(!keep.has(o))o.visible=v;});controls.autoRotate=saved.rot&&!RMv;controls.autoRotateSpeed=saved.rs;}
+  if(PX0)U.uPx.value=PX0;if(miOrig){miStep=miOrig;miOrig=null;}try{setHi(null);}catch(_){}if(ovEl)ovEl.style.visibility='';estG.visible=conG.visible=mosG.visible=false;};
  const go=v=>{if(v===cur)return;if(window.__soloMapa||window.__cosmo||window.__asim||window.__pqb||window.__dao||window.__osc||window.__conc||window.__walm)return;
   const ep=document.getElementById('ejP');if(ep&&!ep.hidden)return;
   if(cur==='toro')leaveToro();
   const from=new Float32Array(A.pos),to=v==='toro'?BASE:VIEWS[v].pos();
   const c0={p:cam.position.clone(),t:controls.target.clone()},c1=v==='toro'?{p:saved.cam,t:saved.tgt}:VIEWS[v].cam();
-  estG.visible=v==='estratos';conG.visible=v==='constelacion';
+  estG.visible=v==='estratos';conG.visible=v==='constelacion';mosG.visible=v==='mosaico';if(v==='mosaico'){loadMos();if(!B0)B0={s:bloom.strength,t:bloom.threshold};bloom.strength=.1;bloom.threshold=.92;}else if(B0){bloom.strength=B0.s;bloom.threshold=B0.t;B0=null;}
   cur=v;window.__vista=v==='toro'?null:v;paintBar();
+  if(v==='constelacion'&&!RMv){controls.autoRotate=true;controls.autoRotateSpeed=.35;}else if(v!=='toro'){controls.autoRotate=false;}
   const D=RMv?0:1700,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   const step=now=>{const u=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-u,3);const tmp=new Float32Array(from.length);
    for(let k=0;k<from.length;k++)tmp[k]=from[k]+(to[k]-from[k])*e;setPos(tmp);
@@ -2660,7 +2685,7 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
   anim=requestAnimationFrame(step);};
  window.__vistaGo=go;
  // si otro modo se abre en medio de una vista, se vuelve al toro sin animación
- setInterval(()=>{if(cur!=='toro'&&!anim&&(window.__soloMapa||window.__cosmo||window.__asim||window.__pqb||window.__dao||window.__osc)){setPos(BASE);cam.position.copy(saved.cam);controls.target.copy(saved.tgt);cur='toro';window.__vista=null;backToro();ng.computeBoundingSphere();paintBar();}},400);
+ setInterval(()=>{if(cur!=='toro'&&!anim&&(window.__soloMapa||window.__cosmo||window.__asim||window.__pqb||window.__dao||window.__osc)){setPos(BASE);cam.position.copy(saved.cam);controls.target.copy(saved.tgt);cur='toro';window.__vista=null;if(B0){bloom.strength=B0.s;bloom.threshold=B0.t;B0=null;}backToro();ng.computeBoundingSphere();paintBar();}},400);
  // ---- barra de vistas (también para móvil, sin teclas de función) ----
  const st=document.createElement('style');st.textContent=`
 #vistas{position:absolute;left:14px;bottom:100px;z-index:5;display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--dim)}
@@ -2670,13 +2695,13 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
 #vistas button.on{border-color:#7fd8ff;color:#fff;background:rgba(127,216,255,.12)}
 body.solo #vistas{display:none}`;document.head.appendChild(st);
  const bar=document.createElement('div');bar.id='vistas';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Vistas del archivo');
- const VB=[['toro','Toro','F2'],['estratos','Estratos','F3'],['constelacion','Constelación','F4']];
+ const VB=[['toro','Toro','F2'],['estratos','Estratos','F3'],['constelacion','Constelación','F4'],['mosaico','Mosaico','F6']];
  bar.innerHTML='<b>Vistas</b>'+VB.map(([k,n,f])=>`<button type="button" data-v="${k}" title="${n} (${f})">${n}<small>${f}</small></button>`).join('');
  const stg=document.getElementById('stage');if(stg)stg.appendChild(bar);
  const paintBar=()=>bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));paintBar();
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
  addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
-  const m={F2:'toro',F3:'estratos',F4:'constelacion'}[e.key];
+  const m={F2:'toro',F3:'estratos',F4:'constelacion',F6:'mosaico'}[e.key];
   if(m){e.preventDefault();go(m);return;}
   if(e.key==='Escape'&&cur!=='toro'&&!window.__soloMapa){go('toro');}});
 }
