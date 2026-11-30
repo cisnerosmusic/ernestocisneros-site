@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.593 · 30 nov 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.595 · 30 nov 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2708,7 +2708,7 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
   const c0={p:cam.position.clone(),t:controls.target.clone()},c1=v==='toro'?{p:saved.cam,t:saved.tgt}:VIEWS[v].cam();
   estG.visible=v==='estratos';conG.visible=v==='constelacion';mosG.visible=v==='mosaico';if(v==='mosaico'){loadMos();if(!B0)B0={s:bloom.strength,t:bloom.threshold};bloom.strength=.1;bloom.threshold=.92;}else if(B0){bloom.strength=B0.s;bloom.threshold=B0.t;B0=null;}
   cur=v;window.__vista=v==='toro'?null:v;paintBar();
-  if(v==='constelacion'&&!RMv){controls.autoRotate=true;controls.autoRotateSpeed=.35;}else if(v!=='toro'){controls.autoRotate=false;}
+  if(v!=='constelacion'&&SP){SP=0;spinPause=false;}spLeg&&setTimeout(spLeg,0);if(v==='constelacion'){SP=0;spinPause=false;if(!RMv){controls.autoRotate=true;controls.autoRotateSpeed=.35;}}else if(v!=='toro'){controls.autoRotate=false;}
   const D=RMv?0:1700,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   const step=now=>{const u=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-u,3);const tmp=new Float32Array(from.length);
    for(let k=0;k<from.length;k++)tmp[k]=from[k]+(to[k]-from[k])*e;setPos(tmp);
@@ -2724,12 +2724,16 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  const GI=new Int16Array(nodes.length).fill(-1);KEYS.forEach((k,j)=>G[k].ix.forEach(i=>GI[i]=j));
  const GW=KEYS.map((k,j)=>(j%2?-1:1)*(.10+hsh(j,9)*.16));   // radianes por segundo
  let spinRaf=null;
- const spinStart=P=>{if(RMv||spinRaf)return;const P0=new Float32Array(P),t0=performance.now();let lastB=0;
-  const tick=now=>{if(cur!=='constelacion'||anim){spinRaf=null;return;}const t=(now-t0)/1000;const ca=KEYS.map((k,j)=>[Math.cos(GW[j]*t),Math.sin(GW[j]*t)]);
+ let spinPause=false,SP=0;   // barra espaciadora en la Constelación: 0 todo gira · 1 se detiene el conjunto · 2 se detienen también los globos
+ const spinStart=P=>{if(RMv||spinRaf)return;const P0=new Float32Array(P);let lastB=0,acc=0,prev=performance.now();
+  const tick=now=>{if(cur!=='constelacion'||anim){spinRaf=null;return;}const dt=(now-prev)/1000;prev=now;if(!spinPause)acc+=dt;const t=acc;const ca=KEYS.map((k,j)=>[Math.cos(GW[j]*t),Math.sin(GW[j]*t)]);
    for(let i=0;i<nodes.length;i++){const j=GI[i];if(j<0)continue;const c=CEN[KEYS[j]],dx=P0[i*3]-c.x,dz=P0[i*3+2]-c.z,[co,si]=ca[j];
     const x=c.x+dx*co-dz*si,z=c.z+dx*si+dz*co;A.pos[i*3]=x;A.pos[i*3+2]=z;A.pos[i*3+1]=P0[i*3+1];nodes[i].p.set(x,P0[i*3+1],z);}
    ng.attributes.position.needsUpdate=true;if(now-lastB>1000){ng.computeBoundingSphere();lastB=now;}spinRaf=requestAnimationFrame(tick);};
   spinRaf=requestAnimationFrame(tick);};
+ addEventListener('keydown',e=>{if(cur!=='constelacion'||(e.code!=='Space'&&e.key!==' '))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='BUTTON'||t.isContentEditable))return;
+  e.preventDefault();e.stopImmediatePropagation();SP=(SP+1)%3;controls.autoRotate=SP===0&&!RMv;spinPause=SP===2;spLeg();},true);
+ const spLeg=()=>{const lg=document.getElementById('legend');if(!lg)return;lg.dataset.k=lg.dataset.k||lg.textContent;lg.textContent=cur!=='constelacion'||SP===0?lg.dataset.k:SP===1?'Conjunto detenido; los globos siguen girando. Barra espaciadora: detener también los globos.':'Todo detenido. Barra espaciadora: que todo vuelva a girar.';};
  window.__vistaGo=go;window.__vistaZ=setZ;
  // si otro modo se abre en medio de una vista, se vuelve al toro sin animación
  setInterval(()=>{if(cur!=='toro'&&!anim&&(window.__soloMapa||window.__cosmo||window.__asim||window.__pqb||window.__dao||window.__osc)){setPos(BASE);cam.position.copy(saved.cam);controls.target.copy(saved.tgt);cur='toro';window.__vista=null;if(B0){bloom.strength=B0.s;bloom.threshold=B0.t;B0=null;}backToro();ng.computeBoundingSphere();paintBar();}},400);
