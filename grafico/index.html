@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.675 · 30 nov 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.676 · 1 dic 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2635,6 +2635,36 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  {const s=label('antes','rgba(160,180,205,.95)',1.2);s.position.set(X0-2.1,-yTop-BAND*.9,0);estG.add(s);}
  {const P=[];for(let y=1970;y<=2020;y+=10)P.push(xOf(y),yTop+BAND*.6,-2,xOf(y),-yTop-BAND*.6,-2);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
   estG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x2a3a52,transparent:true,opacity:.6,depthWrite:false})));}
+ // ---- Estratos de cerca: al acercarse, los puntos se vuelven pizarras colgadas con el texto del evento ----
+ const PIZ=new THREE.Group();estG.add(PIZ);const PZN=14,PZD=22,pzTex=new Map(),pzSpr=[];
+ const wrap=(x,t,w,max)=>{const L=[];let l='';for(const p of String(t).split(/\s+/)){const q=l?l+' '+p:p;if(x.measureText(q).width>w&&l){L.push(l);l=p;if(L.length===max)break;}else l=q;}if(L.length<max&&l)L.push(l);
+  if(L.length===max&&x.measureText(L[max-1]).width>w-20)L[max-1]=L[max-1].replace(/\s*\S*$/,'')+'…';return L;};
+ const pizTex=i=>{if(pzTex.has(i))return pzTex.get(i);if(pzTex.size>400){pzTex.forEach(t=>t.dispose());pzTex.clear();}
+  const n=nodes[i],W2=560,c=document.createElement('canvas'),x=c.getContext('2d');const col=gcolor(n);
+  x.font='600 30px "Chakra Petch",sans-serif';const T=wrap(x,n.t||'',W2-40,3);
+  x.font='400 20px "IBM Plex Mono",monospace';const y=yr(n),sub=[y!=null?(y<YA?'antes de '+YA:String(y)):'sin fecha',gname(n)].join(' · ');
+  const nt=String(n.note||'').replace(/\s+/g,' ').trim();x.font='400 21px "IBM Plex Sans",sans-serif';const N=nt?wrap(x,nt,W2-40,4):[];
+  const H=40+T.length*36+30+(N.length?14+N.length*28:0)+18;c.width=W2;c.height=H+26;
+  x.strokeStyle='rgba(200,215,230,.55)';x.lineWidth=2;x.beginPath();x.moveTo(W2/2,0);x.lineTo(W2/2,26);x.stroke();   // el hilo del que cuelga
+  x.fillStyle='rgba(10,16,26,.92)';x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(4,26,W2-8,H-4,12):x.rect(4,26,W2-8,H-4);x.fill();x.stroke();
+  let yy=26+22;x.textBaseline='top';x.fillStyle='#eef4fa';x.font='600 30px "Chakra Petch",sans-serif';T.forEach(l=>{x.fillText(l,20,yy);yy+=36;});
+  x.fillStyle=col;x.font='400 20px "IBM Plex Mono",monospace';x.fillText(sub,20,yy+2);yy+=30;
+  if(N.length){yy+=14;x.fillStyle='rgba(207,219,231,.85)';x.font='400 21px "IBM Plex Sans",sans-serif';N.forEach(l=>{x.fillText(l,20,yy);yy+=28;});}
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.userData={a:c.width/c.height,k:c.height/150};pzTex.set(i,t);return t;};
+ const pzGet=k=>{if(!pzSpr[k]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false}));sp.center.set(.5,1);sp.renderOrder=12;PIZ.add(sp);pzSpr[k]=sp;}return pzSpr[k];};
+ const EST=[];KEYS.forEach(k=>G[k].ix.forEach(i=>EST.push(i)));const vd=new THREE.Vector3();
+ setInterval(()=>{if(cur!=='estratos'||anim||document.hidden){PIZ.visible=false;return;}PIZ.visible=true;const P=ng.attributes.position.array,cp=cam.position;cam.getWorldDirection(vd);
+  const near=[];for(const i of EST){if(!nodes[i].t)continue;const dx=P[i*3]-cp.x,dy=P[i*3+1]-cp.y,dz=P[i*3+2]-cp.z;const d2=dx*dx+dy*dy+dz*dz;if(d2>PZD*PZD)continue;if(dx*vd.x+dy*vd.y+dz*vd.z<=0)continue;near.push([d2,i]);}
+  near.sort((a,b)=>a[0]-b[0]);const m=Math.min(PZN,near.length);
+  for(let k=0;k<m;k++){const [d2,i]=near[k],sp=pzGet(k),t=pizTex(i);if(sp.material.map!==t){sp.material.map=t;sp.material.needsUpdate=true;}
+   const d=Math.sqrt(d2),h=Math.max(.12,d*.075)*t.userData.k;sp.scale.set(h*t.userData.a,h,1);sp.renderOrder=12+PZN-k;sp.position.set(P[i*3],P[i*3+1]-.08,P[i*3+2]);sp.material.opacity=Math.min(1,(PZD-d)/5);sp.visible=true;}
+  for(let k=m;k<pzSpr.length;k++)pzSpr[k].visible=false;},120);
+ // acercarse hacia donde apunta el ratón (el OrbitControls de esta versión solo acerca hacia el centro)
+ const zr=new THREE.Raycaster(),zv=new THREE.Vector2(),zpl=new THREE.Plane(),zp=new THREE.Vector3(),zn=new THREE.Vector3();
+ cv.addEventListener('wheel',e=>{if(cur!=='estratos'||anim||e.deltaY>=0)return;const rc=cv.getBoundingClientRect();zv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
+  zr.setFromCamera(zv,cam);cam.getWorldDirection(zn);zpl.setFromNormalAndCoplanarPoint(zn,controls.target);if(!zr.ray.intersectPlane(zpl,zp))return;
+  if(cam.position.distanceTo(controls.target)<=controls.minDistance*1.06)return;   // el punto bajo el ratón queda fijo: se desplaza lo mismo que encoge la distancia (0,95 por paso)
+  const k=1-Math.pow(.95,controls.zoomSpeed||1),d=zp.sub(controls.target).multiplyScalar(k);controls.target.add(d);cam.position.add(d);},{passive:true});
  const zG=new THREE.Group();estG.add(zG);
  const clip=t=>{t=String(t);return t.length>34?t.slice(0,33)+'…':t;};
  const buildZ=()=>{while(zG.children.length){const c=zG.children.pop();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose();}if(c.geometry)c.geometry.dispose();}
@@ -2722,6 +2752,7 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
   const from=new Float32Array(A.pos),to=v==='toro'?BASE:VIEWS[v].pos();
   const c0={p:cam.position.clone(),t:controls.target.clone()},c1=v==='toro'?{p:saved.cam,t:saved.tgt}:VIEWS[v].cam();
   estG.visible=v==='estratos';conG.visible=v==='constelacion';mosG.visible=v==='mosaico';if(v==='mosaico'){loadMos();if(!B0)B0={s:bloom.strength,t:bloom.threshold};bloom.strength=.1;bloom.threshold=.92;}else if(B0){bloom.strength=B0.s;bloom.threshold=B0.t;B0=null;}
+  controls.minDistance=v==='estratos'?1.5:8;
   cur=v;window.__vista=v==='toro'?null:v;paintBar();
   if(v!=='constelacion'&&SP){SP=0;spinPause=false;}spLeg&&setTimeout(spLeg,0);if(v==='constelacion'){SP=0;spinPause=false;if(!RMv){controls.autoRotate=true;controls.autoRotateSpeed=.35;}}else if(v!=='toro'){controls.autoRotate=false;}
   const D=RMv?0:1700,t0=performance.now();if(anim)cancelAnimationFrame(anim);
@@ -2777,7 +2808,7 @@ body.solo #vistaZ{display:none}
  const zb=document.createElement('div');zb.id='vistaZ';zb.hidden=true;zb.setAttribute('role','toolbar');zb.setAttribute('aria-label','Profundidad de Estratos');
  zb.innerHTML='<div class="r"><b>Profundidad (Z)</b>'+ZM.map((m,j)=>`<button type="button" data-z="${j}" title="${m.n}: ${m.d} (tecla ${j+1})"><small>${j+1}</small>${m.n}</button>`).join('')+'</div><div class="d"></div>';
  if(stg)stg.appendChild(zb);
- function paintZ(){zb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.z===ZK));zb.querySelector('.d').textContent=ZM[ZK].n+': '+ZM[ZK].d+'. Arrastra para girar y ver la profundidad.';}
+ function paintZ(){zb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.z===ZK));zb.querySelector('.d').textContent=ZM[ZK].n+': '+ZM[ZK].d+'. Arrastra para girar y ver la profundidad. Acércate con la rueda: los puntos se vuelven pizarras con el texto.';}
  zb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setZ(+b.dataset.z);});
  const paintBar=()=>{bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));zb.hidden=cur!=='estratos';paintZ();};paintBar();
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
