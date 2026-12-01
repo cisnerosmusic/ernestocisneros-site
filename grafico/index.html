@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.608 · 30 nov 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.610 · 30 nov 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2597,7 +2597,8 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  const ORD=SPH.map(s=>s.n).concat(['Red de Miami','Web3 · obra propia','Web3 · series','Web3 · colección','Web3 · artistas','Web3 · wallets']);
  const G={};nodes.forEach((n,i)=>{if(A.size[i]<=0)return;const k=gname(n);(G[k]=G[k]||{n:k,c:gcolor(n),ix:[]}).ix.push(i);});
  const KEYS=Object.keys(G).sort((a,b)=>{const ia=ORD.indexOf(a),ib=ORD.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||G[b].ix.length-G[a].ix.length;});
- const yr=n=>{const y=+n.y;return y>=1960&&y<=2026?y:null;};
+ const FECHAST={"Enrique Alberto Cino Gorrín": 1949, "Minerva Álvarez Gorrín": 1949, "ultraKelevra": 2022, "Lisandra Lozano": 2010, "Ernestitos": 2023, "Ernestito 100": 2023, "Ernestito 101": 2023, "Ernestito 102": 2023, "Ernestito 103": 2023, "Ernestito 106": 2023, "Antonio Cino Escobar": 1928, "hic et nunc": 2021, "Kalamint": 2021, "Marilín Cisneros": 1975, "Arturo Cisneros": 1975, "Mario Cisneros": 1975, "Ricardito Cisneros": 1975, "Mayté Cisneros": 1975, "Diasmel Carbajal González": 2009, "Church World Service (CWS)": 2024, "Enrique Cino": 2009, "Leonor": 1940, "Trash Album": 2022, "MOCCA": 2021, "Katia Cino Rouco": 2010, "Luis Humberto Cino Álvarez": 1998};   // fechas que da Ernesto tarjeta por tarjeta (mandan sobre el año del nodo)
+ const yr=n=>{const y=+(FECHAST[n.t]??n.y);return y>=1900&&y<=2026?y:null;};   // lo anterior a 1966 va en la columna «antes», a la izquierda
  const YA=1966,YB=2026,W=84,X0=-W/2;
  const xOf=y=>X0+(y-YA)/(YB-YA)*W;
  // ---- etiquetas (sprites de texto) ----
@@ -2624,10 +2625,11 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  const zOf=(m,i,R)=>{if(!m.v&&!m.cat)return (hsh(i,4)-.5)*3;if(m.cat){return ZD/2-m.cat(i)*(ZD/(SRCK.length-1))+(hsh(i,4)-.5)*1.2;}
   const v=m.v(i);if(v==null)return -ZD/2-4+(hsh(i,4)-.5)*1.5;return -ZD/2+(v-R[0])/(R[1]-R[0])*ZD+(hsh(i,4)-.5)*.8;};
  const estratos=()=>{const m=ZM[ZK],R=m.v?zRange(m):null;const T=new Float32Array(BASE);KEYS.forEach((k,b)=>{const yc=yTop-b*BAND;G[k].ix.forEach(i=>{const n=nodes[i],y=yr(n);
-   const x=y!=null?xOf(y+hsh(i,1)*.9):X0+W+3+hsh(i,2)*4;T[i*3]=x;T[i*3+1]=yc+(hsh(i,3)-.5)*2.2;T[i*3+2]=zOf(m,i,R);});});return T;};
+   const x=y==null?X0+W+3+hsh(i,2)*4:y<YA?X0-3.2+hsh(i,1)*2.2:xOf(y+hsh(i,1)*.9);T[i*3]=x;T[i*3+1]=yc+(hsh(i,3)-.5)*2.2;T[i*3+2]=zOf(m,i,R);});});return T;};
  const estG=new THREE.Group();estG.visible=false;
  for(let y=1970;y<=2020;y+=10){const s=label(String(y),'rgba(160,180,205,.95)',1.5);s.position.set(xOf(y),-yTop-BAND*.9,0);estG.add(s);}
  {const s=label('sin fecha','rgba(160,180,205,.95)',1.2);s.position.set(X0+W+5,-yTop-BAND*.9,0);estG.add(s);}
+ {const s=label('antes','rgba(160,180,205,.95)',1.2);s.position.set(X0-2.1,-yTop-BAND*.9,0);estG.add(s);}
  {const P=[];for(let y=1970;y<=2020;y+=10)P.push(xOf(y),yTop+BAND*.6,-2,xOf(y),-yTop-BAND*.6,-2);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
   estG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x2a3a52,transparent:true,opacity:.6,depthWrite:false})));}
  const zG=new THREE.Group();estG.add(zG);
@@ -2665,7 +2667,6 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
   conG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false})));}
  // ---- Mosaico: los nodos que tienen fotos, como un muro ordenado por año ----
- const FECHAST={"Enrique Alberto Cino Gorrín": 1949, "Minerva Álvarez Gorrín": 1949, "ultraKelevra": 2022, "Lisandra Lozano": 2010, "Ernestitos": 2023, "Ernestito 100": 2023, "Ernestito 101": 2023, "Ernestito 102": 2023, "Ernestito 103": 2023, "Ernestito 106": 2023, "Antonio Cino Escobar": 1928, "hic et nunc": 2021, "Kalamint": 2021, "Marilín Cisneros": 1975, "Arturo Cisneros": 1975, "Mario Cisneros": 1975, "Ricardito Cisneros": 1975, "Mayté Cisneros": 1975, "Diasmel Carbajal González": 2009, "Church World Service (CWS)": 2024, "Enrique Cino": 2009, "Leonor": 1940, "Trash Album": 2022, "MOCCA": 2021, "Katia Cino Rouco": 2010, "Luis Humberto Cino Álvarez": 1998};   // fechas que da Ernesto tarjeta por tarjeta
  const myr=n=>{const y=+(FECHAST[n.t]??n.y);return y>=1900&&y<=2026?y:null;};   // el mosaico admite también fotos familiares anteriores a 1960
  const MI=nodes.map((n,i)=>i).filter(i=>A.size[i]>0&&nodes[i].t&&FOTOS[nodes[i].t]).sort((a,b)=>{const ya=myr(nodes[a]),yb=myr(nodes[b]);return (ya==null?9999:ya)-(yb==null?9999:yb)||String(nodes[a].t).localeCompare(nodes[b].t);});
  // antes de 1971 (el año en que nace Ernesto) va aparte, arriba: la familia y las circunstancias anteriores a su existencia
