@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.709 · 5 dic 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.710 · 5 dic 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2703,7 +2703,18 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  const MI=nodes.map((n,i)=>i).filter(i=>A.size[i]>0&&nodes[i].t&&FOTOS[nodes[i].t]).sort((a,b)=>{const ya=myr(nodes[a]),yb=myr(nodes[b]);return (ya==null?9999:ya)-(yb==null?9999:yb)||String(nodes[a].t).localeCompare(nodes[b].t);});
  // galerías: tarjetas cuyas fotos van todas al muro, una baldosa por foto (las demás ponen solo la primera)
  const GAL=new Set(['Siempre con vino: Ernesto en concierto']);
- const ME=[];MI.forEach(i=>{const t=nodes[i].t;if(GAL.has(t))FOTOS[t].forEach((_,k)=>ME.push({i,k}));else ME.push({i,k:0});});
+ // sin fotos repetidas: cada foto ocupa una sola baldosa. Un nodo toma su primera foto libre (deciden primero los que tienen menos fotos);
+ // si todas sus fotos ya están en el muro, se une a la baldosa que tiene la suya (UNE: nodo → dueño de la baldosa). Títulos repetidos: una sola baldosa.
+ const UNE={},UNI={},used=new Map(),own={},T0={};MI.forEach(i=>{const t=nodes[i].t;if(t in T0)UNE[i]=T0[t];else T0[t]=i;});
+ const MU=MI.filter(i=>!(i in UNE));MU.filter(i=>GAL.has(nodes[i].t)).forEach(i=>FOTOS[nodes[i].t].forEach(o=>used.set(o.f,i)));
+ [...MU].filter(i=>!GAL.has(nodes[i].t)).sort((a,b)=>FOTOS[nodes[a].t].length-FOTOS[nodes[b].t].length).forEach(i=>{const fs=FOTOS[nodes[i].t];const k=fs.findIndex(o=>!used.has(o.f));if(k>=0){used.set(fs[k].f,i);own[i]=k;}else UNE[i]=used.get(fs[0].f);});
+ Object.keys(UNE).forEach(i=>{let o=UNE[i];while(o in UNE)o=UNE[o];UNE[i]=o;});
+ // la baldosa compartida la encabeza el nodo que no es persona (el evento, el grupo, el viaje) y, si empatan, el más grande
+ {const G={};Object.keys(UNE).forEach(i=>{if(nodes[i].t!==nodes[UNE[i]].t)(G[UNE[i]]=G[UNE[i]]||[]).push(+i);});
+  Object.keys(G).forEach(o=>{o=+o;if(!(o in own))return;const R=i=>(nodes[i].k&&nodes[i].k!=='persona'?1e3:0)+(+A.size[i]||0);const b=[o,...G[o]].reduce((x,y)=>R(y)>R(x)?y:x);if(b===o)return;
+   own[b]=own[o];delete own[o];delete UNE[b];UNE[o]=b;Object.keys(UNE).forEach(i=>{if(UNE[i]===o)UNE[i]=b;});const m=MU.indexOf(b);if(m<0)MU.push(b);});}
+ Object.keys(UNE).forEach(i=>{const o=UNE[i];if(nodes[i].t!==nodes[o].t)(UNI[o]=UNI[o]||[]).push(nodes[i].t);});
+ const ME=[];MU.forEach(i=>{const t=nodes[i].t;if(GAL.has(t))FOTOS[t].forEach((_,k)=>ME.push({i,k}));else if(i in own)ME.push({i,k:own[i]});});
  // antes de 1971 (el año en que nace Ernesto) va aparte, arriba: la familia y las circunstancias anteriores a su existencia
  const NAC=1971,MPRE=ME.filter(e=>{const y=myr(nodes[e.i]);return y!=null&&y<NAC;}).length;
  const MCOLS=Math.max(1,Math.ceil(Math.sqrt(ME.length*1.9))),TILE=2.3,STEP=2.6,PREROWS=Math.ceil(MPRE/MCOLS),GAP=MPRE?.55:0;
@@ -2711,7 +2722,7 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  const MROWS=PREROWS+GAP+Math.ceil((ME.length-MPRE)/MCOLS);
  const tileXY=j=>{const [c,r]=MPOS[j];return [(c-(MCOLS-1)/2)*STEP,((MROWS-1)/2-r)*STEP];};
  const mosaico=()=>{const T=new Float32Array(BASE);const inM=new Set(MI);const WW=MCOLS*STEP*1.7,HH=MROWS*STEP*1.7;
-  const J0={};ME.forEach((e,j)=>{if(!(e.i in J0))J0[e.i]=j;});MI.forEach(i=>{const [x,y]=tileXY(J0[i]);T[i*3]=x-TILE/2+.3;T[i*3+1]=y+TILE/2-.3;T[i*3+2]=.4;});
+  const J0={};ME.forEach((e,j)=>{if(!(e.i in J0))J0[e.i]=j;});Object.keys(UNE).forEach(i=>{J0[i]=J0[UNE[i]];});MI.forEach(i=>{const [x,y]=tileXY(J0[i]);T[i*3]=x-TILE/2+.3;T[i*3+1]=y+TILE/2-.3;T[i*3+2]=.4;});
   for(let i=0;i<nodes.length;i++){if(inM.has(i))continue;T[i*3]=(hsh(i,6)-.5)*WW;T[i*3+1]=(hsh(i,7)-.5)*HH;T[i*3+2]=-38-hsh(i,8)*10;}return T;};
  const mosG=new THREE.Group();mosG.visible=false;let mosLoaded=false;const tiles=[];
  ME.forEach(({i,k},j)=>{const [x,y]=tileXY(j);const m=new THREE.Mesh(new THREE.PlaneGeometry(TILE,TILE),new THREE.MeshBasicMaterial({color:0x1b2636,transparent:true,opacity:.95,depthWrite:false}));
@@ -2727,7 +2738,7 @@ ${Array.from({length:16},(_,i)=>`.lectura.vis article>*:nth-child(${i+1}){transi
  const rayM=new THREE.Raycaster(),mv2=new THREE.Vector2();
  const tileAt=e=>{const rc=cv.getBoundingClientRect();mv2.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);rayM.setFromCamera(mv2,cam);const h=rayM.intersectObjects(tiles,false)[0];return h?h.object:null;};
  cv.addEventListener('pointermove',e=>{if(cur!=='mosaico')return;const m=tileAt(e);if(!m)return;const n=nodes[m.userData.i];const k=FOTOS[n.t].length;
-  const fc=GAL.has(n.t)?(FOTOS[n.t][m.userData.k].c||''):'';tip.innerHTML=`<b>${esc(n.t)}</b>${fc?'<br>'+esc(fc):''}<br><span style="opacity:.7">${GAL.has(n.t)?'foto '+(m.userData.k+1)+' de '+k:k+' '+(k>1?'imágenes':'imagen')} · clic para verlas</span>`;tip.hidden=false;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';cv.style.cursor='pointer';});
+  const fc=GAL.has(n.t)?(FOTOS[n.t][m.userData.k].c||''):'';const un=UNI[m.userData.i];tip.innerHTML=`<b>${esc(n.t)}</b>${un?'<br><span style="opacity:.8">unida con: '+esc(un.join(' · '))+'</span>':''}${fc?'<br>'+esc(fc):''}<br><span style="opacity:.7">${GAL.has(n.t)?'foto '+(m.userData.k+1)+' de '+k:k+' '+(k>1?'imágenes':'imagen')} · clic para verlas</span>`;tip.hidden=false;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';cv.style.cursor='pointer';});
  cv.addEventListener('click',e=>{if(cur!=='mosaico')return;const m=tileAt(e);if(m)setTimeout(()=>{try{select(m.userData.i);}catch(_){}},0);});
  scene.add(estG,conG,mosG);
  // ---- cámara para cada vista ----
