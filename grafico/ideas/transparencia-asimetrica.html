@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Transparencia asimétrica · Ideas · Ernesto Cisneros Cino</title>
+<meta name="description" content="Infraestructura pública verificable con privacidad ciudadana fuerte.">
+<meta name="author" content="Ernesto Cisneros Cino">
+<style>
+:root{--bg:#060a12;--ink:#dfe7ef;--dim:#8796a8;--line:rgba(127,216,255,.16);--acc:#7fd8ff;--gold:#e7c56a;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:var(--serif);font-size:clamp(17px,1.15vw + 11px,20px);line-height:1.68}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;opacity:.12}
+a{color:var(--ink)}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:12px;padding:12px 20px;font:11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);background:linear-gradient(var(--bg) 70%,transparent)}
+.bar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);margin-right:14px}
+.bar a:hover{border-color:var(--acc)}
+main{position:relative;max-width:38em;margin:0 auto;padding:7vh 22px 12vh}
+.kick{font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--acc);margin:0 0 22px}
+h1{font-weight:500;font-size:clamp(32px,4.6vw,54px);line-height:1.1;margin:0 0 18px;letter-spacing:-.01em}
+.sub{font-style:italic;color:#b9c6d4;margin:0 0 26px;font-size:1.08em}
+.by{font:12px/1.9 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 6vh;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.by a{color:var(--dim)}
+.aviso{font:13px/1.7 var(--mono);color:#f1dfae;border:1px solid rgba(231,197,106,.35);border-radius:12px;padding:14px 16px;margin:0 0 6vh}
+.aviso a{color:#fff}
+nav.toc{font:12px/1.9 var(--mono);color:var(--dim);margin:0 0 9vh;columns:2;column-gap:28px}
+nav.toc a{display:block;color:var(--dim);text-decoration:none;break-inside:avoid}
+nav.toc a:hover{color:var(--ink)}
+h2{font-weight:500;font-size:1.32em;line-height:1.3;margin:10vh 0 1.1em;scroll-margin-top:70px}
+h3{font-weight:500;font-size:1.08em;margin:2.4em 0 .8em;scroll-margin-top:70px;color:#fff}
+h4{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:2em 0 .6em}
+p{margin:0 0 1.05em;hyphens:auto}
+blockquote{margin:1.6em 0;padding:0 0 0 1.1em;border-left:2px solid var(--gold);color:#e9e1c9;font-style:italic}
+ul,ol{padding-left:1.3em}
+li{margin-bottom:.45em}
+hr{border:0;border-top:1px solid var(--line);margin:3em 0}
+table{border-collapse:collapse;font:13px/1.5 var(--mono);margin:1.6em 0;width:100%;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
+code{font:.86em var(--mono);color:#cfe9ff}
+pre{background:rgba(127,216,255,.05);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px}
+.katex{font-size:1.02em}
+footer{max-width:38em;margin:0 auto;padding:0 22px 10vh;font:11px/1.8 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+footer a{color:var(--dim)}
+@media (max-width:640px){nav.toc{columns:1}}
+@media print{body::before,.bar,nav.toc{display:none}html{background:#fff;color:#000}}
+</style>
+
+<script src="/assets/js/schema-loader.js" data-schema="none" defer></script>
+</head>
+<body>
+<div class="bar"><span><a href="index.html">← Ideas</a><a href="../index.html">Gráfico</a></span><span>Ideas · v1.1</span></div>
+<main>
+<p class="kick">Ideas</p>
+<h1>Transparencia asimétrica</h1>
+<p class="sub">Infraestructura pública verificable con privacidad ciudadana fuerte.</p>
+<p class="by">Ernesto Cisneros Cino · 2025 · 11 min de lectura<br><a href="https://ernestocisneros.art/assets/pdf/technology/transparencia-asimetrica.pdf" rel="noopener">PDF, versión extensa</a></p>
+
+<nav class="toc" aria-label="Secciones"><a href="#abstract">Abstract</a><a href="#principio-rector">Principio rector</a><a href="#parte-i-la-arquitectura-version-tecnica">Parte I: La arquitectura (versión técnica)</a><a href="#parte-ii-version-para-todo-el-mundo-el-dinero-es-tuyo-sabes-">Parte II: Versión para todo el mundo - &quot;El Dinero Es Tuyo. ¿Sabes Adónde Va?&quot;</a></nav>
+<blockquote>
+<p>Oscila entre tres registros: <strong>técnico</strong> (infraestructura verificable), <strong>filosófico-político</strong> (principio normativo) e <strong>histórico</strong> (precedentes empíricos). Los sistemas públicos no se reforman solo con código, ni se sostienen solo con teoría política, ni pueden ignorar la evidencia histórica. Es síntesis, no invención aislada.</p>
+</blockquote>
+<h2 id="abstract">Abstract</h2>
+<p>Se propone una arquitectura institucional basada en un <strong>principio rector de transparencia asimétrica</strong>. No busca eliminar la corrupción: busca <strong>elevar el costo de capturar el sistema y reducir el costo de detectarla</strong>. Combina verificabilidad criptográfica, privacidad estructural, gobernanza adversarial, incentivos económicos alineados y estrategia cultural basada en precedentes históricos. El sistema está diseñado para ser <strong>incompleto por definición</strong>: declara explícitamente sus agujeros e invita a la comunidad técnica a resolverlos.</p>
+<h2 id="principio-rector">Principio rector</h2>
+<p><strong>Transparencia asimétrica.</strong></p>
+<ul>
+<li>El poder actúa con recursos colectivos. Por tanto, debe rendir cuentas colectivamente.</li>
+<li>El ciudadano actúa con su vida privada. Por tanto, la protección de su privacidad no es un privilegio administrativo, sino un derecho estructural.</li>
+</ul>
+<p>La asimetría no es una decisión técnica: es una decisión <strong>ética</strong>. La transparencia total produce panóptico; la opacidad total produce impunidad. Este sistema busca una arquitectura donde <strong>el poder sea visible por diseño y el individuo esté protegido por diseño</strong>.</p>
+<hr>
+<h2 id="parte-i-la-arquitectura-version-tecnica">Parte I: La arquitectura (versión técnica)</h2>
+<h3 id="capa-1-transparencia-estatal-obligatoria">Capa 1: Transparencia estatal obligatoria</h3>
+<p>Registro verificable de: presupuesto, contratación pública, ejecución, transferencias, escrows corporativos.</p>
+<p>Pero la transparencia estatal sin privacidad ciudadana degenera en vigilancia. Por eso la siguiente capa no es complemento: es <strong>condición de legitimidad</strong>.</p>
+<h3 id="capa-2-privacidad-ciudadana-fuerte">Capa 2: Privacidad ciudadana fuerte</h3>
+<ul>
+<li>Identidad descentralizada.</li>
+<li>Credenciales verificables.</li>
+<li>ZK (pruebas de conocimiento cero) para demostrar cumplimiento sin exposición.</li>
+<li>Doble llave para aperturas, con trazabilidad pública.</li>
+</ul>
+<p>Sin esta capa, la Capa 1 se convierte en herramienta de control. Pero privacidad sin posibilidad de verificación abre espacio para captura. Por eso se requiere adversarialidad estructural.</p>
+<h3 id="capa-3-challenge-adversarial">Capa 3: Challenge adversarial</h3>
+<ul>
+<li>Bond adaptativo basado en evidencia.</li>
+<li>Reputación con decaimiento.</li>
+<li>Micro-sponsorship distribuido.</li>
+<li>Penalización por abuso.</li>
+</ul>
+<p>El filtro es <strong>epistémico, no económico</strong>. Pero la adversarialidad necesita soporte técnico independiente.</p>
+<h3 id="capa-4-fondo-de-soporte-tecnico-civico-fstc">Capa 4: Fondo de Soporte Técnico Cívico (FSTC)</h3>
+<p>Financiado automáticamente por: multas ejecutadas, intereses de escrows, slashing por violaciones. El fondo sostiene: expertos técnicos independientes, red-team permanente, verificadores públicos y alfabetización técnica ciudadana. La financiación <strong>no depende de asignación política anual</strong>. Pero todo sistema público interactúa con poder privado.</p>
+<h3 id="capa-5-gobernanza-del-poder-corporativo">Capa 5: Gobernanza del poder corporativo</h3>
+<ul>
+<li>Escrow obligatorio previo para operar en sectores críticos.</li>
+<li>Pruebas ZK de cumplimiento.</li>
+<li>Gobernanza adversarial del umbral estadístico.</li>
+</ul>
+<p>Tres niveles de umbral: (1) piso constitucional, (2) ajustes sectoriales, (3) sandbox regulado. <strong>La carga de prueba recae en quien busca reducir estándares.</strong></p>
+<h3 id="mecanismos-inmunologicos">Mecanismos inmunológicos</h3>
+<p>Rotación escalonada · time-lock constitucional · multisig diverso · red-team permanente · registro público de aperturas · decaimiento de reputación · penalización progresiva por abuso. El sistema <strong>asume intento constante de captura</strong>.</p>
+<h3 id="teoria-del-cambio-el-cuerpo-constructor">Teoría del cambio: el Cuerpo Constructor</h3>
+<p>El sistema no nace por benevolencia del poder. Nace cuando existe <strong>infraestructura previa</strong>. El <strong>Cuerpo Constructor (CC)</strong> es una coalición técnicamente competente y políticamente transversal: ingenieros de seguridad y datos, juristas institucionalistas, auditores, periodistas técnicos, economistas públicos, diseñadores de sistemas distribuidos y actores con legitimidad social transversal.</p>
+<p>Sus funciones: construir código antes de la ventana política, ejecutar pilotos municipales, producir verificadores abiertos, traducir complejidad técnica en legibilidad pública y mantener independencia funcional durante la transición. <strong>El CC no gobierna el sistema: lo habilita.</strong> Cuando llega la ventana política, el sistema ya existe.</p>
+<h3 id="dimension-cultural-con-base-historica">Dimensión cultural (con base histórica)</h3>
+<p>Este marco no es especulativo. Existen antecedentes parciales donde la transparencia verificable produjo cambios medibles:</p>
+<ul>
+<li><strong>PROZORRO (Ucrania):</strong> sistema abierto de contratación pública surgido de la sociedad civil técnica durante el Maidan. Generó miles de millones en ahorro verificable.</li>
+<li><strong>Presupuesto Participativo de Porto Alegre:</strong> legitimó el gasto público cuando los ciudadanos vieron infraestructura construida según decisiones públicas verificables.</li>
+<li><strong>Infraestructura digital de Estonia:</strong> identidad verificable y trazabilidad administrativa adoptadas tras crisis institucional.</li>
+<li><strong>MakerDAO y Gitcoin:</strong> experimentos reales de gobernanza distribuida con incentivos alineados y auditoría pública on-chain.</li>
+</ul>
+<p>No son analogías: son antecedentes parciales que prueban la viabilidad de componentes del modelo. La cultura cambia cuando la transparencia produce resultados visibles.</p>
+<h3 id="limitaciones-explicitas">Limitaciones explícitas</h3>
+<p>El sistema puede: crear élite técnica, incrementar la complejidad institucional, generar ilusión de transparencia, ser capturado culturalmente, fallar en contextos institucionales frágiles, o ser invertido hacia vigilancia si se pierde la asimetría. <strong>La tecnología no sustituye la virtud política.</strong></p>
+<h3 id="preguntas-abiertas-para-la-comunidad-dev">Preguntas abiertas para la comunidad dev</h3>
+<p>El diseño está incompleto en puntos críticos: bond adaptativo óptimo, prevención de élites de reputación, multisig resistente a colusión inicial, gobernanza dinámica del umbral, pruebas robustas contra reidentificación, métricas tempranas de captura progresiva, simulación de ataques coordinados, verificadores socialmente legibles, y diseño mínimo viable para piloto municipal. No son accesorias: son el núcleo del trabajo futuro.</p>
+<blockquote>
+<p><strong>Invitación abierta.</strong> No es un manifiesto, es una arquitectura en construcción. Se invita a desarrolladores, criptógrafos, juristas, economistas institucionales y diseñadores de sistemas complejos a analizar, romper y mejorar el marco. La teoría debe convertirse en código verificable. La ventana política es impredecible; la infraestructura debe existir antes.</p>
+</blockquote>
+<hr>
+<h2 id="parte-ii-version-para-todo-el-mundo-el-dinero-es-tuyo-sabes-">Parte II: Versión para todo el mundo - "El Dinero Es Tuyo. ¿Sabes Adónde Va?"</h2>
+<p><em>Una propuesta para que el poder rinda cuentas sin convertir tu vida en un expediente. No necesitas saber programar para entenderlo: solo necesitas haber pagado impuestos alguna vez y haberte preguntado adónde fue ese dinero.</em></p>
+<h3 id="una-escena-conocida">Una escena conocida</h3>
+<p>Imagina que en tu ciudad llevan tres años construyendo un puente. O intentándolo. El presupuesto ya se amplió dos veces. El contratista original fue reemplazado. Nadie sabe exactamente cuánto se ha gastado ni cuánto falta. Si preguntas, te dicen que la información es compleja, que hay procedimientos, que "está en auditoría". El puente sigue a medio construir.</p>
+<p>Ahora imagina otra escena: un familiar tuyo trabaja en una oficina pública. Le piden registrar en un sistema la dirección de su casa, su teléfono, su historial médico, sus ingresos. Todo para acceder a un beneficio social al que tiene derecho. La información queda en una base de datos del Estado. No sabe quién puede verla, con quién se comparte ni cuánto tiempo se guarda.</p>
+<p>Estas dos escenas son el mismo problema visto desde dos lados:</p>
+<ul>
+<li>El dinero colectivo desaparece en la opacidad del poder.</li>
+<li>La vida privada queda expuesta al escrutinio del Estado.</li>
+</ul>
+<p>Ambas cosas ocurren al mismo tiempo, en casi todos los países, casi todo el tiempo. Este documento propone que puede ser al revés.</p>
+<h3 id="la-idea-central-en-una-sola-frase">La idea central, en una sola frase</h3>
+<p><strong>El poder debe ser transparente. El ciudadano debe ser privado.</strong></p>
+<p>A esto lo llamamos <strong>transparencia asimétrica</strong>: no transparencia para todos por igual, sino transparencia dirigida hacia arriba (quienes administran recursos colectivos) y privacidad garantizada hacia abajo (quienes viven su vida). La asimetría no es un truco técnico: es una decisión ética. Un funcionario que decide en qué se gasta el presupuesto de salud actúa con dinero que no es suyo; por eso debe rendir cuentas de cada peso. Un ciudadano que paga impuestos o usa un servicio público actúa con su vida; no debe entregar más información personal que la estrictamente necesaria. Hoy ocurre lo contrario: los funcionarios operan en la sombra y los ciudadanos quedan expuestos.</p>
+<h3 id="por-que-esto-es-estructural-no-solo-personas-malas">Por qué esto es estructural, no solo "personas malas"</h3>
+<p>Es tentador decir: "hay corrupción porque hay políticos corruptos". Y sí, existen. Pero esa explicación es incompleta y suele llevar a soluciones que fallan. Si el problema fuera solo moral, bastaría con reemplazar personas malas por buenas. Se ha intentado muchas veces, y el resultado se repite: incluso personas bien intencionadas, dentro de sistemas opacos, con incentivos que premian la discrecionalidad y sin verificación real, terminan reproduciendo los mismos vicios. El problema no es solo de carácter: es de diseño.</p>
+<ul>
+<li>Un sistema sin trazabilidad del gasto público invita al robo, sin importar quién lo administre.</li>
+<li>Un sistema que acumula datos personales sin límites invita al abuso, aunque hoy lo gestione un gobierno "correcto".</li>
+</ul>
+<p>Los sistemas duran más que las personas. Por eso el punto es diseñar sistemas mejores.</p>
+<h3 id="las-cinco-capas">Las cinco capas</h3>
+<p><strong>1) El Estado muestra sus cuentas en tiempo real, de forma verificable.</strong> Cada peso de dinero público deja un rastro público, consultable y actualizado, no informes anuales incomprensibles. Si el municipio adjudica un contrato, queda visible quién adjudicó, por cuánto, bajo qué reglas, qué hitos se pactaron y qué pagos se hicieron. Hay tecnología disponible hoy para registros con trazabilidad completa y verificación matemática. El Estado no publica "datos sueltos": publica evidencia verificable. <em>Transición clave:</em> transparencia sin privacidad puede convertirse en vigilancia; por eso la segunda capa es la condición de legitimidad de la primera.</p>
+<p><strong>2) El ciudadano no revela su vida para acceder a sus derechos.</strong> Hoy, para recibir un beneficio, votar o pagar impuestos, se exige mucha información personal que acaba en bases de datos estatales (a menudo mal protegidas, compartidas sin claridad o vulnerables). Las <strong>pruebas de conocimiento cero</strong> permiten demostrar que algo es cierto sin revelar los detalles: probar que cumples un umbral de ingresos sin revelar cuánto ganas; que eres mayor de edad sin revelar tu fecha exacta; que vives en un distrito sin revelar tu dirección. La privacidad no es para esconder cosas: es para que el Estado sepa solo lo necesario, y nada más. <em>Transición clave:</em> privacidad sin mecanismos de control puede esconder abusos; por eso la tercera capa.</p>
+<p><strong>3) Cualquier persona puede denunciar anomalías, con protecciones reales.</strong> El <strong>mecanismo de challenge</strong>: ciudadanos, periodistas, ONG y académicos pueden señalar inconsistencias verificables y empujar una investigación formal. Protecciones: costo variable según la evidencia aportada (el filtro es epistémico, no económico); incentivos alineados (denuncias infundadas pierden depósito, válidas reciben recompensa); protección real al denunciante (anonimato técnico, respaldo legal, apelación); y soporte técnico independiente que traduce anomalías sin exigir que la ciudadanía sea experta. <em>Transición clave:</em> ese soporte no puede depender del gobierno al que debe auditar.</p>
+<p><strong>4) El soporte técnico no depende del gobierno de turno.</strong> Un patrón clásico: un sistema anticorrupción funciona hasta que incomoda, y entonces se le corta el presupuesto. Para evitarlo, el fondo que financia infraestructura, expertos, verificadores y alfabetización cívico-técnica se alimenta automáticamente de una fracción de las <strong>multas que el propio sistema ejecuta</strong>. Así el sistema se financia con sus propias correcciones, no de la voluntad de quien está en el poder. <em>Transición clave:</em> proteger al ciudadano del Estado sin considerar al poder corporativo deja la mitad del problema intacta.</p>
+<p><strong>5) Las empresas privadas rinden cuentas cuando usan datos ciudadanos.</strong> Grandes plataformas, bancos, aseguradoras y brokers de datos suelen saber más de ti que cualquier agencia pública. Por eso: las empresas en sectores críticos (telecom, finanzas, salud, infraestructura) depositan una <strong>garantía previa (escrow)</strong> que se ejecuta automáticamente si violan las reglas; deben demostrar cumplimiento con pruebas verificables por terceros; y se reconoce la diferencia entre privacidad ciudadana (un derecho) y rendición de cuentas de quienes ejercen poder (una obligación).</p>
+<h3 id="mecanismos-para-resistir-la-captura">Mecanismos para resistir la captura</h3>
+<p>Todo sistema puede corromperse; este lo asume desde el primer día. Mecanismos "inmunológicos":</p>
+<ul>
+<li><strong>Rotación escalonada:</strong> evita capturas instantáneas por cambios políticos.</li>
+<li><strong>Retardo constitucional:</strong> los cambios críticos no ocurren de noche ni en silencio.</li>
+<li><strong>Gobierno con múltiples llaves:</strong> nadie mueve fondos relevantes solo (como una caja fuerte de varias llaves).</li>
+<li><strong>Red-team permanente:</strong> un equipo cobra por romper el sistema antes de que lo rompan afuera.</li>
+<li><strong>Registro público de accesos:</strong> cada acceso a datos privados queda trazado (sin exponer a la persona, pero sí el hecho y la causa).</li>
+</ul>
+<h3 id="por-que-esto-no-es-utopia-precedentes-historicos">Por qué esto no es utopía: precedentes históricos</h3>
+<p>No existe un precedente idéntico al sistema completo, pero sus componentes tienen antecedentes reales con resultados medibles: <strong>PROZORRO</strong> (Ucrania) nació como código desde la sociedad civil técnica y se volvió estándar estatal, con ahorros verificables de miles de millones; el <strong>presupuesto participativo de Porto Alegre</strong> hizo crecer la legitimidad fiscal al ver obras concretas salir de decisiones públicas; <strong>Estonia</strong> demuestra que un Estado puede operar con mucha más transparencia y fricción mínima; <strong>Gitcoin y MakerDAO</strong> muestran gobernanza verificable y trazabilidad de fondos por reglas públicas. No son analogías: son evidencia parcial de que piezas clave funcionan.</p>
+<h3 id="como-nace-un-sistema-asi-sin-romanticismo">Cómo nace un sistema así (sin romanticismo)</h3>
+<p>Este sistema no aparece porque el poder decida ser mejor; eso rara vez ocurre. Aparece de cuatro formas históricas: <strong>(1) crisis</strong> que obliga a un rediseño; <strong>(2) experimento local</strong> que funciona y otros exigen; <strong>(3) ventaja competitiva</strong> (transparencia radical para atraer inversión limpia); <strong>(4) infraestructura paralela</strong> que se adopta gradualmente hasta volverse norma. En todos los casos hay un factor común: un grupo técnicamente competente, el <strong>Cuerpo Constructor</strong>, construyó la infraestructura antes de que fuera políticamente rentable, no para gobernar, sino para que el sistema exista cuando haga falta.</p>
+<h3 id="lo-que-este-sistema-no-puede-hacer">Lo que este sistema no puede hacer</h3>
+<ul>
+<li>No elimina la corrupción: la vuelve más costosa y más visible.</li>
+<li>No reemplaza la cultura democrática: sin normas sociales de confianza, un sistema impecable puede fracasar.</li>
+<li>Puede crear nuevas élites técnicas: por eso la legibilidad ciudadana es parte del diseño, no un adorno.</li>
+<li>Puede invertirse hacia vigilancia si se rompe la asimetría: si se pierde el principio rector, todo lo demás se convierte en su opuesto.</li>
+</ul>
+<h3 id="por-que-este-documento-existe-ahora">Por qué este documento existe ahora</h3>
+<p>No existe porque el sistema esté listo (no lo está), sino porque los sistemas que funcionan suelen haberse diseñado mucho antes de la ventana política. PROZORRO nació como código antes de ser política; Estonia diseñó su infraestructura antes de tener consenso pleno. Este documento es el inicio de ese trabajo: <strong>construir antes de necesitar</strong>. Si eres desarrollador y ves fallas técnicas, eso es exactamente lo que se necesita; si eres jurista y ves agujeros institucionales, también; si eres ciudadano y algo no se entiende, ese feedback es vital (lo incomprensible se vuelve elitista); si eres educador, periodista, artista o comunicador, tu capacidad es tan necesaria como el código.</p>
+<blockquote>
+<p>Lo que se propone no es una reforma moral, sino una arquitectura distinta: donde el poder no puede esconderse porque el diseño no lo permite; donde el ciudadano no elige entre derechos y privacidad; donde la confianza no depende de personas buenas, sino de reglas verificables. No está terminada, tal vez nunca lo esté por completo. Pero está aquí, pública, esperando ser criticada, rota, mejorada y eventualmente construida.</p>
+</blockquote>
+<p><strong>Repositorio técnico:</strong> github.com/ernestocisneros · <strong>Documentación y contexto:</strong> ernestocisneros.art</p>
+</main>
+<footer>Ideas · v1.1 · Transparencia asimétrica<br><a href="index.html">Todos los textos</a> · Gráfico General de Contexto de Ernesto Cisneros Cino</footer>
+<script data-goatcounter="https://ernestocisnerosart.goatcounter.com/count" async src="//gc.zgo.at/count.js" integrity="sha384-2UjvVpptg4JlEVgJI2PdscrjOjPcil/4F1ZvIMJ81CShQnEDSlPI+l4PfogvTLYi" crossorigin="anonymous"></script>
+</body>
+</html>

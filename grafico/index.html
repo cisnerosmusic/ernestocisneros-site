@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <header class="top panel">
     <div>
       <h1>GRÁFICO GENERAL DE CONTEXTO DE <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener" title="ernestocisneros.art"><span>ERNESTO CISNEROS</span></a></h1>
-      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.814 · 8 dic 2026</span></div>
+      <div class="sub">La memoria es la condición de la existencia. · <a class="home" href="https://ernestocisneros.art" target="_blank" rel="noopener">ernestocisneros.art</a> · <span class="ver" title="Versión del gráfico">v1.815 · 8 dic 2026</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">Nodos</div><div class="v" id="sN">0</div></div>
@@ -2815,12 +2815,12 @@ body.solo #vistas{display:none}
 body.solo #vistaZ{display:none}
 @media (max-width:640px){#vistaZ .r{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#vistaZ .d{display:none}#vistaZ button{flex:none}}`;document.head.appendChild(st);
  const bar=document.createElement('div');bar.id='vistas';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Vistas del archivo');
- const IDEAS=[['una-sociedad-sin-heroes','Una sociedad sin héroes']];
+ const IDEAS=[['index','Ensayos']];   /* la zona IDEAS abre su índice: textos por fecha y por orden alfabético */
  const VB=[['toro','Toro','F2'],['estratos','Estratos','F3'],['constelacion','Constelación','F4'],['mosaico','Mosaico','F6']];
  bar.innerHTML='<b>Vistas</b>'+VB.map(([k,n,f])=>`<button type="button" data-v="${k}" title="${n} (${f})">${n}<small>${f}</small></button>`).join('')
   /* zona IDEAS: textos de Ernesto, cada uno en su propia página (fuente/grafico/ideas) */
   +'<i class="sep"></i><b>Ideas</b>';
- IDEAS.forEach(([u,n])=>{const a=document.createElement('a');a.className='idea';a.href='ideas/'+u+'.html';a.title=n+': abre la página del texto';a.textContent=n;bar.appendChild(a);});
+ IDEAS.forEach(([u,n])=>{const a=document.createElement('a');a.className='idea';a.href='ideas/'+u+'.html';a.title='Ensayos políticos, sociales y filosóficos, por fecha y de la A a la Z';a.textContent=n;bar.appendChild(a);});
  const stg=document.getElementById('stage');if(stg)stg.appendChild(bar);
  const zb=document.createElement('div');zb.id='vistaZ';zb.hidden=true;zb.setAttribute('role','toolbar');zb.setAttribute('aria-label','Profundidad de Estratos');
  zb.innerHTML='<div class="r"><b>Profundidad (Z)</b>'+ZM.map((m,j)=>`<button type="button" data-z="${j}" title="${m.n}: ${m.d} (tecla ${j+1})"><small>${j+1}</small>${m.n}</button>`).join('')+'</div><div class="d"></div>';
