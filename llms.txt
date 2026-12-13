@@ -9,6 +9,7 @@
 - [Books](https://ernestocisneros.art/books.html): Six published books, detailed below
 - [Ideas](https://ernestocisneros.art/ideas.html): Essays on cosmology, philosophy, technology, culture, and the Cuba series (9 essays plus prologue)
 - [Published Elsewhere](https://ernestocisneros.art/ideas/published-elsewhere.html): Index of essays and poems by Ernesto published in external media (Insularis Magazine, CubaNet), with direct links; all texts in Spanish
+- [Atlas Comparado de las Culturas](https://concordancia.ernestocisneros.art/): Comparative atlas of religions, myths and thought by Ernesto Cisneros Cino (Spanish only). Open research project under construction, a draft in continuous verification, open to good-faith collaboration; linked from the Spanish Ideas page (/es/ideas.html). Repository: https://github.com/cisnerosmusic/Concordancia-de-las-tradiciones
 - [NFT](https://ernestocisneros.art/nft.html): Digital art on Ethereum, Tezos, and Bitcoin Ordinals; profiles on SolPersona and objkt
 - [Biography](https://ernestocisneros.art/biography.html): Full biography with Wikipedia, IMDb, and ORCID links
 - [Impulses.art](https://ernestocisneros.art/impulses-art.html): Therapeutic music program for refugees and vulnerable communities
