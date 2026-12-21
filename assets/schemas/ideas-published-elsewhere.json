@@ -16,7 +16,7 @@
     "mainEntity": {
       "@type": "ItemList",
       "itemListOrder": "https://schema.org/ItemListOrderDescending",
-      "numberOfItems": 3,
+      "numberOfItems": 4,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -78,6 +78,40 @@
               "@type": "Organization",
               "name": "CubaNet",
               "url": "https://www.cubanet.org"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "Article",
+            "headline": "Ernesto Cisneros Cino: «Yo que soy un viejo les digo: sí se vende, sí se interactúa, sí se conecta»",
+            "url": "https://es.scribd.com/document/597191048/REVISTA-EPALE-CCS-N-469",
+            "datePublished": "2022-07-15",
+            "inLanguage": "es",
+            "genre": "Interview",
+            "pagination": "11-12",
+            "description": "By Marlon Zambrano, with photographs by Freddy Hernández. A conversation in Caracas around the forum Tecnología para el Arte y la Comunidad: NFT art in Cuba and Venezuela, community as a natural regulator, and why virtual galleries will not make museums disappear. In Spanish.",
+            "author": {
+              "@type": "Person",
+              "name": "Marlon Zambrano"
+            },
+            "about": {
+              "@id": "https://ernestocisneros.art/#person"
+            },
+            "isPartOf": {
+              "@type": "PublicationIssue",
+              "issueNumber": "469",
+              "datePublished": "2022-07-15",
+              "isPartOf": {
+                "@type": "Periodical",
+                "name": "Épale CCS"
+              }
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "Fundación para la Comunicación Popular CCS"
             }
           }
         }
