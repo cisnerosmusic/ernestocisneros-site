@@ -17,7 +17,7 @@ The site uses an **external schema architecture** to prevent accidental deletion
 **NEVER delete, move, or rename these:**
 
 - `assets/js/schema-loader.js` (v2.0.0) — Loads JSON-LD schemas into pages at runtime with language detection
-- `assets/schemas/*.json` — All 36 structured data files (Person, Book, MusicAlbum, etc.)
+- `assets/schemas/*.json` — All 37 structured data files (Person, Book, MusicAlbum, etc.)
 - Any `<script>` tag containing `data-schema` or referencing `schema-loader.js` in HTML files
 - Any HTML comment containing `CRITICAL SEO/GEO`
 - `assets/js/footer-lang.js` — Footer language system for multilingual support
@@ -81,6 +81,7 @@ checks. Do not "correct" that exemption.
 
 3. **hreflang implementation.** Every page includes hreflang links for all 7 languages plus x-default.
    These are critical for SEO and must be maintained on every page.
+   Exception: redirect stubs (`http-equiv="refresh"`) carry no hreflang, and no page points its hreflang at a stub.
 
 4. **CSS variables are standardized.** Colors use `--bg-deep`, `--gold`, `--gold-bright`,
    `--text-primary`, `--text-secondary`. Fonts use `--font-display` (Cinzel),
@@ -119,10 +120,10 @@ find . -name "*.html" -not -path "./.git/*" -not -path "./components/*" | \
 # Expected: empty (all pages should have it)
 ```
 
-## File Inventory (as of September 2026)
+## File Inventory (as of December 2026)
 
 - **~350 HTML pages** (7 languages: EN, ES, FR, JA, RU, IT, KO)
-- **36 JSON-LD schema files** in `assets/schemas/`
+- **37 JSON-LD schema files** in `assets/schemas/`
 - **1 schema loader** at `assets/js/schema-loader.js` (v2.0.0 with language detection)
 - **1 footer language system** at `assets/js/footer-lang.js`
 - **1 analytics script** (GoatCounter, inline in every page)

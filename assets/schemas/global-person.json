@@ -6,7 +6,7 @@
   "alternateName": "Ernesto Cisneros",
   "url": "https://ernestocisneros.art",
   "image": "https://ernestocisneros.art/assets/images/portrait.jpg",
-  "description": "Cuban composer, pianist, digital artist, and writer based in Miami. His interdisciplinary work spans music composition, blockchain art (NFT/Web3), independent research in stochastic cosmology, and social impact through music therapy.",
+  "description": "Cuban composer, pianist, digital artist, and writer based in Miami. His interdisciplinary work spans music composition, blockchain art (NFT/Web3), independent research in stochastic cosmology, and social impact through therapeutic music.",
   "jobTitle": "Composer, Digital Artist & Writer",
   "birthPlace": {
     "@type": "Place",
@@ -27,7 +27,7 @@
     "Blockchain Art",
     "Stochastic Cosmology",
     "Decentralized Governance",
-    "Music Therapy",
+    "Therapeutic Music",
     "Digital Art",
     "Speculative Fiction",
     "Philosophy of Art",
@@ -57,8 +57,8 @@
     },
     {
       "@type": "Occupation",
-      "name": "Music Therapist",
-      "description": "Therapeutic sessions with live piano performance through Impulses.art"
+      "name": "Therapeutic Music Pianist",
+      "description": "Therapeutic music sessions with live piano performance through Impulses.art"
     }
   ],
   "sameAs": [
@@ -91,9 +91,17 @@
     "Premio Caracol de Música — UNEAC (2003), for the film Suite Habana (dir. Fernando Pérez), shared with Maestro Edesio Alejandro",
     "Premio Gonzalo Roig — ACDAM (2003), Best Cuban musical work for film, Suite Habana",
     "Premio Cubadisco — Banda Sonora (2005), for the Suite Habana album",
+    "Premios Coral de Banda Sonora y de Música - Festival Internacional del Nuevo Cine Latinoamericano, La Habana (2003), for Suite Habana, shared with Edesio Alejandro",
+    "Gran Premio Cubadisco (2017), for the album Sobreviviente by Buena Fe, as producer with Israel Rojas and Adolfo Martínez",
     "1er Lugar — Instrumentales por Cuba, Radio Enciclopedia (2022)",
     "People's Choice Digital Art Award — INSTINC D:Art Festival, Singapore (2022), for 'Gente de Mar' with Kevin Oramas"
   ],
+  "subjectOf": {
+    "@type": "CollectionPage",
+    "@id": "https://ernestocisneros.art/ideas/published-elsewhere.html#page",
+    "name": "Published Elsewhere",
+    "url": "https://ernestocisneros.art/ideas/published-elsewhere.html"
+  },
   "memberOf": [
     {
       "@type": "MusicGroup",

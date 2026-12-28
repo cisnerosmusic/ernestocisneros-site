@@ -5,7 +5,7 @@ Location: Miami, FL
 Contact: contact [at] ernestocisneros.art
 
 /* SITE */
-Last update: 2026-05-06
+Last update: 2026-12-28
 Language: English, Spanish, French, Italian, Japanese, Korean, Russian
 Doctype: HTML5
 IDE: Cowork by Anthropic

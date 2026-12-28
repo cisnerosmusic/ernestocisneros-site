@@ -8,6 +8,7 @@
     "description": "Film scores, television, documentary, ballet, and broadcast compositions by Ernesto Cisneros Cino. A catalog of works for visual media and performing arts.",
     "author": { "@id": "https://ernestocisneros.art/#person" },
     "isPartOf": { "@id": "https://ernestocisneros.art/#website" },
+    "relatedLink": "https://ernestocisneros.art/ideas/published-elsewhere.html#press",
     "inLanguage": "en"
   }
 ]

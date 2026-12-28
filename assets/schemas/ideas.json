@@ -15,6 +15,7 @@
     ],
     "author": { "@id": "https://ernestocisneros.art/#person" },
     "isPartOf": { "@id": "https://ernestocisneros.art/#website" },
+    "hasPart": { "@id": "https://ernestocisneros.art/ideas/published-elsewhere.html#page" },
     "inLanguage": "en"
   }
 ]

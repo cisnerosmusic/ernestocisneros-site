@@ -8,6 +8,7 @@
     "description": "Biography of Ernesto Cisneros Cino, Cuban composer, pianist, digital artist, and writer based in Miami.",
     "mainEntity": { "@id": "https://ernestocisneros.art/#person" },
     "isPartOf": { "@id": "https://ernestocisneros.art/#website" },
+    "relatedLink": "https://ernestocisneros.art/ideas/published-elsewhere.html",
     "inLanguage": "en"
   }
 ]

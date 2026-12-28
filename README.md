@@ -4,17 +4,18 @@
 
 Personal website of Ernesto Cisneros Cino, a Cuban composer, pianist, digital artist, and writer based in Miami. This site serves as the central hub for his music, digital art (NFTs), published writings, theoretical research, and social impact projects.
 
-Live at **[ernestocisneros.art](https://ernestocisneros.art)** | ~346 pages across 7 full languages (EN, ES, FR, IT, RU, JA, KO) + NFT Backup Guide in 14 languages
+Live at **[ernestocisneros.art](https://ernestocisneros.art)** | ~350 pages across 7 full languages (EN, ES, FR, IT, RU, JA, KO) + NFT Backup Guide in 14 languages
 
 ---
 
 ## Sections
 
-- **Music**: Eight album pages with integrated web players: *Atlas of Fragmented Light*, *Glacial Paths*, *Mare Incognitum* (3D WebGL visualization), *Nocturne of Glass Currents*, *Sandbank*, *Trash*, *Velvet Alloy*, and *Other Musical Works*. Full cross-navigation between all albums. Redirect stubs in FR, IT, JA, KO, RU (40 pages).
+- **Music**: Eight album pages with integrated web players: *Atlas of Fragmented Light*, *Glacial Paths*, *Mare Incognitum* (3D WebGL visualization), *Nocturne of Glass Currents*, *Sandbank*, *Trash*, *Velvet Alloy*, and *Other Musical Works*. Full cross-navigation between all albums. FR, IT, JA, KO, and RU carry four full album pages each and redirect stubs for the other four; ES has two stubs (22 in total).
 - **NFT**: Selected works on Ethereum, Tezos, and Bitcoin. Collected works, BTC Ordinal Inscription #95908, community portraits (The Ernestitos), marketplace links, and Resources subpage with the Foundation backup guide, wallet guide, smart contracts guide, and decentralized storage guide.
 - **Books**: *Sombras, Datos y Relampagos*, *La Sospecha Razonable*, *No apagues la luz* (horror, 11 stories + prologue, full bilingual web edition: 13 EN chapters + 13 ES chapters), *Huella*, *La Necesidad de Creer*, and *Manual de bolsillo para sonidistas* (technical sound engineering reference, 40pp, Spanish only). All 6 books now have individual pages in all 7 languages (EN, ES, FR, IT, RU, JA, KO = 42 book subpages). JA pages feature cultural localization connecting to Japanese literary traditions; KO pages feature cultural localization connecting to Korean cultural traditions (한, 민중미술, K-horror, 직지, 무속, 판소리). Available on [Amazon](https://www.amazon.com/stores/Ernesto-Cisneros-Cino/author/B0FP5KBFNN), Zenodo (open access), and via Stripe (PDF).
-- **Ideas**: 16 essays and research pieces across four domains: art & poetics, cosmology & physics, culture & exile, and technology & society. Includes independent research in stochastic cosmology ([ORCID](https://orcid.org/0009-0002-2833-1787)). Featured essays: *Cuba: el riesgo de repetir el mecanismo* (ES/EN) with downloadable PDFs, *The Invisible Power of Algorithms* (EN/ES).
-- **Impulses.art**: Music therapy for refugees, families, and vulnerable communities. [impulses.online](https://impulses.online)
+- **Ideas**: 16 essays and research pieces across four domains: art & poetics, cosmology & physics, culture & exile, and technology & society. Includes independent research in stochastic cosmology ([ORCID](https://orcid.org/0009-0002-2833-1787)). Featured essays: *Cuba: el riesgo de repetir el mecanismo* (ES/EN) with downloadable PDFs, *The Invisible Power of Algorithms* (EN/ES). The Spanish index also links to the [Atlas Comparado de las Culturas](https://concordancia.ernestocisneros.art/), an open research project under construction.
+- **Published Elsewhere** (`ideas/published-elsewhere.html`, 7 languages): essays and poems in external media, press interviews, and an archive of external references in three sections: press, concerts and radio (`#press`), digital art and Web3 (`#crypto`), and film catalogues and awards (`#film`). It links to the original sources and hosts no third-party material. Cross-linked with the interviews on *Other Musical Works* (`#interviews`).
+- **Impulses.art**: Therapeutic music for refugees, families, and vulnerable communities. [impulses.online](https://impulses.online)
 - **Biography**: Background and trajectory. Links to Wikipedia, IMDb, ORCID.
 - **Contact**: Collaborations, commissions, and conversations. Features the animated "Linterna" beam-edge effect, a gold conic-gradient light that traces the contact block border on scroll, adapted from the Index01 effects library.
 - **Privacy Policy**: Cookie-free analytics disclosure, data handling, and GDPR/CCPA compliance.
@@ -66,14 +67,15 @@ Static site built with vanilla HTML, CSS, and JavaScript. No frameworks, no buil
 
 The site uses an external JSON-LD schema architecture for search engine and generative AI optimization:
 
-- **36 schema files** in `assets/schemas/` (Person, Book, MusicAlbum, Article, VisualArtwork, Project, etc.) with enhanced JSON-LD Book schema including BreadcrumbList
+- **37 schema files** in `assets/schemas/` (Person, Book, MusicAlbum, Article, VisualArtwork, Project, etc.) with enhanced JSON-LD Book schema including BreadcrumbList
+- **`ideas-published-elsewhere.json`**: `ItemList` of the 29 external references, newest first. The global Person schema points to it through `subjectOf`
 - **`schema-loader.js` (v2.0.0)**: Fetches and injects schemas at runtime via `data-schema` attributes with language detection
 - **`footer-lang.js`**: Manages multilingual language switching in the footer
-- **`llms.txt`**: LLM discovery file following the emerging 2026 standard
+- **`llms.txt`**: LLM discovery file following the emerging 2026 standard, including a Press and Credits section
 - **`AGENTS.md`**: Protection instructions for AI agents working on this repository
 - **Pre-commit hook** (`.githooks/pre-commit`): Blocks accidental deletion of schemas, analytics, or agent instructions
-- **hreflang + canonical** on all ~346 pages (7 languages + x-default, 14 languages for backup guide), complete hreflang reciprocity across all 7 languages including 42 book subpages
-- **`sitemap.xml`** with 323 URLs covering all languages and translations
+- **hreflang + canonical** on all ~350 pages (7 languages + x-default, 14 languages for backup guide; redirect stubs excluded), complete hreflang reciprocity across all 7 languages including 42 book subpages
+- **`sitemap.xml`** with 330 URLs covering all languages and translations
 - **OG/Twitter tags** on all pages including redirect stubs for consistent social sharing
 - **Accessibility**: `aria-label` on all logo links, semantic heading hierarchy (h1→h2→h3, no skips), `defer` on all scripts, `prefers-reduced-motion` respected on animated effects
 - **`robots.txt`** with explicit permissions for AI crawlers (GPTBot, anthropic-ai, Claude-Web, Google-Extended, DeepSeekBot, Gemini, YouBot, Diffbot, and others)
@@ -86,8 +88,8 @@ biography.html            Biography (Wikipedia, IMDb, ORCID)
 books.html                Published books (Amazon + Stripe)
 contact.html              Contact (beam-edge "Linterna" effect)
 ideas.html                Essays index
-ideas/                    16 essay pages (cosmology, philosophy, culture, technology)
-impulses-art.html         Music therapy project
+ideas/                    17 pages: essays, topic indexes, and Published Elsewhere
+impulses-art.html         Therapeutic music project
 music.html                Music index
 music/                    8 album pages with integrated players
 nft.html                  NFT selected works
@@ -119,18 +121,29 @@ assets/
   js/                     7 scripts (nav, lang-detect, schema-loader v2, footer-lang, components, crypto-tracker, main)
   nft/compressed/         35 optimized images and videos for NFT sections
   pdf/                    PDFs: 8 cosmology papers, 6 technology papers, 5 essay PDFs
-  schemas/                36 JSON-LD structured data files
+  schemas/                37 JSON-LD structured data files
 components/               Reusable header (2.9KB) and footer (7.9KB) HTML
 manifest.json             PWA manifest with app icons
 llms.txt                  LLM discovery file
 humans.txt                humans.txt (humanstxt.org format)
 AGENTS.md                 AI agent protection instructions
 .githooks/pre-commit      Schema/analytics protection hook
+scripts/validate.py       Site integrity validator (also runs in CI)
 robots.txt                Search engine + AI crawler directives
-sitemap.xml               Full multilingual sitemap (323 URLs)
+sitemap.xml               Full multilingual sitemap (330 URLs)
 privacy-policy/           Privacy policy
 404.html                  Custom error page
 ```
+
+## Updating External References
+
+When adding an entry to Published Elsewhere:
+
+1. Check the link, date, and credit at the source; prefer the original over copies, and label copies as such.
+2. Add it to the page in all 7 languages.
+3. Add it to `assets/schemas/ideas-published-elsewhere.json`, keeping date order, `position`, and `numberOfItems` in step.
+4. Update `lastmod` in `sitemap.xml`, and `llms.txt` if the entry is significant.
+5. Run `python scripts/validate.py`.
 
 ## Agent Protection
 
@@ -142,7 +155,7 @@ This repository includes a multi-layer defense system to prevent AI agents from 
 4. **HTML comments**: `<!-- CRITICAL SEO/GEO -->` markers on protected elements
 5. **Multilingual safeguards**: Changes to pages require updates across all 7 language versions
 
-The site contains ~346 pages across 7 full languages + 7 additional translation languages. Always verify that schema, hreflang, and analytics changes are propagated to all language versions.
+The site contains ~350 pages across 7 full languages + 7 additional translation languages. Always verify that schema, hreflang, and analytics changes are propagated to all language versions.
 
 To activate the pre-commit hook after cloning:
 
@@ -168,7 +181,7 @@ All rights reserved. See [LICENSE](LICENSE) for details.
 
 **[ernestocisneros.art](https://ernestocisneros.art)**
 
-*Last updated: June 22, 2026*
+*Last updated: December 28, 2026*
 
 ---
 
