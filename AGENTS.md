@@ -81,6 +81,12 @@ checks. Do not "correct" that exemption.
 
 3. **hreflang implementation.** Every page includes hreflang links for all 7 languages plus x-default.
    These are critical for SEO and must be maintained on every page.
+   **Exception (Dec 2026): never declare hreflang to or from redirect stubs.** Four albums have
+   no translation in some languages, and those files only redirect to the English page:
+   `trash` and `sandbank` exist in EN and ES; `velvet-alloy` and `nocturne-of-glass-currents` in EN only.
+   Pages without a full set of translations declare only the versions that really exist.
+   For the same reason, `lang-detect.js` must not run on `music/trash.html` or `music/sandbank.html`
+   for languages other than Spanish: it creates an infinite redirect loop.
 
 4. **CSS variables are standardized.** Colors use `--bg-deep`, `--gold`, `--gold-bright`,
    `--text-primary`, `--text-secondary`. Fonts use `--font-display` (Cinzel),
